@@ -1,0 +1,10 @@
+# Generated Flex/Bison and build artifacts
+lex.yy.c
+*.tab.c
+*.tab.h
+*.exe
+*.o
+
+# Course reference lab folders (large PDFs)
+lab3/
+Lab 4/
