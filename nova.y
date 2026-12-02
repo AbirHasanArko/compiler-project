@@ -1,4 +1,4 @@
-/* NOVA Compiler (Minimal Lab 4 C Edition) - Bison Parser */
+/* NOVA Compiler - Bison Parser */
 
 %{
     #include <stdio.h>

@@ -1,4 +1,4 @@
-/* NOVA Compiler (Minimal Lab 4 C Edition) - Flex Lexer */
+/* NOVA Compiler - Flex Lexer */
 
 %option noyywrap yylineno nounput noinput
 
