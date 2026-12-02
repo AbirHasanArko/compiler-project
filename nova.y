@@ -13,7 +13,8 @@
 
     double sym[26];     /* Values for variables a-z */
     int visited[26];    /* 0 = undeclared, 1 = declared */
-    int vtype[26];      /* 0 = i32 (int), 1 = f32 (float/double) */
+    int vtype[26];      /* 0 = i32 (int), 1 = f32 (float/double), 2 = ch8 (char) */
+    int is_char_expr = 0; /* 1 if last expr is a ch8 char value */
 %}
 
 %union {
@@ -22,10 +23,10 @@
     char str[100];
 }
 
-%token IGNITE DO END ROUTINE RET FLUX T_I32 T_F32
+%token IGNITE DO END ROUTINE RET FLUX T_I32 T_F32 T_CH8
 %token DETECT REDETECT FALLBACK ORBIT IN CRUISE TRANSMIT
 %token POW RANGE ARROW DEC LE GE EQ NE
-%token <ival> INT_NUM VAR
+%token <ival> INT_NUM VAR CHAR_LIT
 %token <dval> FLOAT_NUM
 %token <str> STRING FUNC_ID
 
@@ -94,6 +95,7 @@ routine_stmt:
 r_expr:
         INT_NUM
         | FLOAT_NUM
+        | CHAR_LIT
         | VAR
         | r_expr '+' r_expr
         | r_expr '-' r_expr
@@ -131,6 +133,7 @@ stmt:
 type_spec:
         T_I32   { $$ = 0; }
         | T_F32 { $$ = 1; }
+        | T_CH8 { $$ = 2; }
         ;
 
 decl_stmt:
@@ -151,6 +154,8 @@ decl_stmt:
                 vtype[$2] = $4;
                 if ($4 == 0) {
                     sym[$2] = (int)$6;
+                } else if ($4 == 2) {
+                    sym[$2] = (char)(int)$6;
                 } else {
                     sym[$2] = $6;
                 }
@@ -165,6 +170,8 @@ assign_stmt:
             } else {
                 if (vtype[$1] == 0) {
                     sym[$1] = (int)$3;
+                } else if (vtype[$1] == 2) {
+                    sym[$1] = (char)(int)$3;
                 } else {
                     sym[$1] = $3;
                 }
@@ -177,11 +184,14 @@ transmit_stmt:
             printf("%s\n", $3);
         }
         | TRANSMIT '(' expr ')' ';' {
-            if ($3 == (int)$3) {
+            if (is_char_expr) {
+                printf("%c\n", (char)(int)$3);
+            } else if ($3 == (int)$3) {
                 printf("%d\n", (int)$3);
             } else {
                 printf("%.2f\n", $3);
             }
+            is_char_expr = 0;
         }
         ;
 
@@ -424,20 +434,24 @@ arg_list:
         ;
 
 expr:
-        INT_NUM             { $$ = (double)$1; }
-        | FLOAT_NUM         { $$ = $1; }
+        INT_NUM             { is_char_expr = 0; $$ = (double)$1; }
+        | FLOAT_NUM         { is_char_expr = 0; $$ = $1; }
+        | CHAR_LIT          { is_char_expr = 1; $$ = (double)$1; }
         | VAR               {
                                 if (!visited[$1]) {
                                     printf("[ERROR] Line %d: Undeclared variable '%c'\n", yylineno, $1 + 'a');
+                                    is_char_expr = 0;
                                     $$ = 0.0;
                                 } else {
+                                    is_char_expr = (vtype[$1] == 2) ? 1 : 0;
                                     $$ = sym[$1];
                                 }
                             }
-        | expr '+' expr     { $$ = $1 + $3; }
-        | expr '-' expr     { $$ = $1 - $3; }
-        | expr '*' expr     { $$ = $1 * $3; }
+        | expr '+' expr     { is_char_expr = 0; $$ = $1 + $3; }
+        | expr '-' expr     { is_char_expr = 0; $$ = $1 - $3; }
+        | expr '*' expr     { is_char_expr = 0; $$ = $1 * $3; }
         | expr '/' expr     {
+                                is_char_expr = 0;
                                 if ($3 == 0.0) {
                                     printf("[ERROR] Line %d: Division by zero\n", yylineno);
                                     $$ = 0.0;
@@ -446,6 +460,7 @@ expr:
                                 }
                             }
         | expr '%' expr     {
+                                is_char_expr = 0;
                                 if ((int)$3 == 0) {
                                     printf("[ERROR] Line %d: Modulo by zero\n", yylineno);
                                     $$ = 0.0;
@@ -453,15 +468,15 @@ expr:
                                     $$ = (int)$1 % (int)$3;
                                 }
                             }
-        | expr POW expr     { $$ = pow($1, $3); }
-        | '-' expr %prec UMINUS { $$ = -$2; }
+        | expr POW expr     { is_char_expr = 0; $$ = pow($1, $3); }
+        | '-' expr %prec UMINUS { is_char_expr = 0; $$ = -$2; }
         | '(' expr ')'      { $$ = $2; }
-        | expr '<' expr     { $$ = ($1 < $3) ? 1.0 : 0.0; }
-        | expr '>' expr     { $$ = ($1 > $3) ? 1.0 : 0.0; }
-        | expr LE expr      { $$ = ($1 <= $3) ? 1.0 : 0.0; }
-        | expr GE expr      { $$ = ($1 >= $3) ? 1.0 : 0.0; }
-        | expr EQ expr      { $$ = ($1 == $3) ? 1.0 : 0.0; }
-        | expr NE expr      { $$ = ($1 != $3) ? 1.0 : 0.0; }
+        | expr '<' expr     { is_char_expr = 0; $$ = ($1 < $3) ? 1.0 : 0.0; }
+        | expr '>' expr     { is_char_expr = 0; $$ = ($1 > $3) ? 1.0 : 0.0; }
+        | expr LE expr      { is_char_expr = 0; $$ = ($1 <= $3) ? 1.0 : 0.0; }
+        | expr GE expr      { is_char_expr = 0; $$ = ($1 >= $3) ? 1.0 : 0.0; }
+        | expr EQ expr      { is_char_expr = 0; $$ = ($1 == $3) ? 1.0 : 0.0; }
+        | expr NE expr      { is_char_expr = 0; $$ = ($1 != $3) ? 1.0 : 0.0; }
         ;
 
 %%

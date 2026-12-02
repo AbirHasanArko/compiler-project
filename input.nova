@@ -21,10 +21,14 @@ ignite do
     flux g: f32 = 9.8;
     flux m: f32 = 5.5;
     flux r: f32;
+    flux k: ch8 = 'N';
 
     r = m * g;
     transmit("Thrust (m * g):");
     transmit(r);
+
+    transmit("Channel code (ch8):");
+    transmit(k);
 
     // 2. Arithmetic and relational expressions
     transmit("a + b * 2:");

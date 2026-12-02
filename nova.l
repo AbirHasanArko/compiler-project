@@ -8,7 +8,7 @@
     #include "nova.tab.h"
 
     int total_keywords = 0;
-    int kw_count[15];
+    int kw_count[16];
 %}
 
 %%
@@ -28,6 +28,7 @@
 "flux"          { total_keywords++; kw_count[5]++;  return FLUX; }
 "i32"           { total_keywords++; kw_count[6]++;  return T_I32; }
 "f32"           { total_keywords++; kw_count[7]++;  return T_F32; }
+"ch8"           { total_keywords++; kw_count[15]++; return T_CH8; }
 "detect"        {
                     total_keywords++; kw_count[8]++;
                     printf("[FLEX] Conditional (detect) detected (line %d)\n", yylineno);
@@ -65,6 +66,11 @@
 [0-9]+          {
                     yylval.ival = atoi(yytext);
                     return INT_NUM;
+                }
+
+\'[^'\\\n]\'    {
+                    yylval.ival = yytext[1];
+                    return CHAR_LIT;
                 }
 
 \"[^\"\n]*\"    {
@@ -111,6 +117,7 @@ void print_lex_summary(void) {
     printf("flux: %d\n", kw_count[5]);
     printf("i32: %d\n", kw_count[6]);
     printf("f32: %d\n", kw_count[7]);
+    printf("ch8: %d\n", kw_count[15]);
     printf("detect: %d\n", kw_count[8]);
     printf("redetect: %d\n", kw_count[9]);
     printf("fallback: %d\n", kw_count[10]);

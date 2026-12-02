@@ -5,6 +5,8 @@
 === NOVA Telemetry Start ===
 Thrust (m * g):
 53.90
+Channel code (ch8):
+N
 a + b * 2:
 16
 a % b:
@@ -13,49 +15,50 @@ a % b:
 16
 a > b:
 1
-[FLEX] Conditional (detect) detected (line 43)
+[FLEX] Conditional (detect) detected (line 47)
 Status: NOMINAL
-[FLEX] Conditional (detect) detected (line 51)
+[FLEX] Conditional (detect) detected (line 55)
 b equals 3
 Orbit 1..3:
-[FLEX] Orbit loop detected (line 59)
+[FLEX] Orbit loop detected (line 63)
 1
 2
 3
-[FLEX] Orbit loop detected (line 64)
+[FLEX] Orbit loop detected (line 68)
 Sum 1..5:
 15
 Cruise countdown:
-[FLEX] Cruise loop detected (line 73)
+[FLEX] Cruise loop detected (line 77)
 Hi
 Hi
 Hi
 [BISON] Routine call detected: calc_thrust()
 [BISON] Routine call detected: ping()
-[ERROR] Line 82: Variable 'a' already declared
-[ERROR] Line 83: Undeclared variable 'x'
-[ERROR] Line 84: Undeclared variable 'z'
+[ERROR] Line 86: Variable 'a' already declared
+[ERROR] Line 87: Undeclared variable 'x'
+[ERROR] Line 88: Undeclared variable 'z'
 0
-[ERROR] Line 85: Division by zero
+[ERROR] Line 89: Division by zero
 0
-[ERROR] Line 86: Modulo by zero
+[ERROR] Line 90: Modulo by zero
 0
 === NOVA Telemetry End ===
 
 --- Lexical Summary (Flex) ---
-Total Keywords: 82
+Total Keywords: 86
 ignite: 1
 do: 11
 end: 8
 routine: 2
 ret: 2
-flux: 9
+flux: 10
 i32: 5
 f32: 7
+ch8: 1
 detect: 2
 redetect: 1
 fallback: 2
 orbit: 2
 in: 2
 cruise: 1
-transmit: 27
+transmit: 29

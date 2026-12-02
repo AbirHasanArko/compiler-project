@@ -13,7 +13,7 @@ Write-Host "[2/4] Running Flex..."
 Write-Host "[3/4] Compiling with GCC..."
 & $gcc -Wall -Wextra lex.yy.c nova.tab.c -lm -o nova.exe
 
-Write-Host "[4/4] Running nova.exe on input.txt -> output.txt..."
-.\nova.exe input.txt | Out-File -Encoding ascii output.txt
+Write-Host "[4/4] Running nova.exe on input.nova -> output.txt..."
+.\nova.exe input.nova | Out-File -Encoding ascii output.txt
 
 Write-Host "Build and run complete! See output.txt."
